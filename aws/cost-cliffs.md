@@ -6,7 +6,7 @@ verifyBy: 2027-01-09
 ---
 # Cost cliffs
 
-Where AWS bills surprise people: each entry is a mechanism that charges for something you did not think you were buying, plus the defense. Rates are order-of-magnitude; see [[numbers]].
+Where AWS bills surprise people: each entry is a mechanism that charges for something you did not think you were buying, plus the defence. Rates are order-of-magnitude; see [[numbers]].
 
 ## NAT gateway
 

@@ -8,7 +8,7 @@ pinned: true
 
 The per-service troubleshooting guides cover *diagnosis*: which component, from which symptom. This page is the *response* layer around them: what to do with people, time, and evidence while the diagnosis happens.
 
-## The first fifteen minutes
+## The first 15 minutes
 
 1. **Declare early.** The cost of declaring an incident that fizzles is a message; the cost of a late declaration is chaos plus lost evidence. Severity can be downgraded; time cannot be recovered.
 2. **Assign two roles minimum**: one person drives the technical work, one owns communication and the clock. The same person doing both does neither.
