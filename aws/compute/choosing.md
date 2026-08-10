@@ -25,7 +25,7 @@ flowchart TD
 
 **Choose when** invocations are event-shaped, spiky, or low-volume; execution fits 15 minutes, 10 GB, and statelessness; scale-to-zero matters.
 
-**Avoid when** traffic is steady and high (per-ms billing crosses container cost around sustained utilisation), latency budgets cannot absorb cold starts, or execution needs daemons, GPUs, or shared state.
+**Avoid when** traffic is steady and high, since per-ms billing crosses container cost around sustained utilization. Also avoid it where latency budgets cannot absorb cold starts, or execution needs daemons, GPUs, or shared state.
 
 **The trap**: a monolith invoked per-request is not event-shaped; it is a container bill paid at Lambda prices.
 
@@ -33,7 +33,7 @@ flowchart TD
 
 **Choose when** the workload is containers, nobody should own AMIs and node patching, and the pod count swings. Per-pod microVM isolation is a bonus for multi-tenant suspicion.
 
-**Avoid when** the workload is steady and bin-packable (see the worked comparison in the EKS costs note: ~25-70% premium), or needs DaemonSets, privileged pods, or GPUs.
+**Avoid when** the workload is steady and bin-packable, or needs DaemonSets, privileged pods, or GPUs. The EKS costs note works the comparison through: roughly a 25-70% premium.
 
 ## ECS on EC2
 
@@ -45,13 +45,13 @@ flowchart TD
 
 **Choose when** the Kubernetes API is the requirement: existing charts and operators, multi-cloud posture, platform teams building on k8s primitives, or hiring that assumes it.
 
-**Avoid when** the team cannot staff node and cluster operations; $73/month is the smallest cost of a cluster, the real price is the upgrade treadmill and the CNI/addon matrix. Fargate profiles soften but do not remove it.
+**Avoid when** the team cannot staff node and cluster operations. $73/month is the smallest cost of a cluster; the real price is the upgrade treadmill and the CNI/addon matrix. Fargate profiles soften but do not remove it.
 
 ## EC2
 
-**Choose when** the workload is the machine: custom kernels and AMIs, GPU fleets, licensed software, stateful legacy, or extracting the last percent of cost via Spot and Savings Plans at scale.
+**Choose when** the workload is the machine: custom kernels and AMIs, GPU fleets, licensed software, or stateful legacy. It also wins where you extract the last percent of cost via Spot and Savings Plans at scale.
 
-**Avoid when** you are hand-rolling what a scheduler does: if there is a fleet of similar instances behind a load balancer running one app each, an orchestrator will run it denser and redeploy it faster.
+**Avoid when** you are hand-rolling what a scheduler does. Given a fleet of similar instances behind a load balancer running one app each, an orchestrator will run it denser and redeploy it faster.
 
 > [!tip] The tiebreak
 > When two options both fit, choose the one whose failure modes your team can debug at 3am. Capability gaps show up in planning; operability gaps show up in incidents.

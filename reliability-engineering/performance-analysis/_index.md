@@ -5,7 +5,7 @@ lastUpdated: 2026-07-09
 ---
 # Performance analysis
 
-Two methodologies cover most incidents: the 60-second checklist for triage (what is obviously wrong right now) and the USE method for systematic coverage (what did the checklist miss). Run the checklist first; it is ordered so that each command narrows the search. Capture the output as you go, the same evidence rule as [[incident-response]]: most mitigations destroy the state you are looking at.
+Two methodologies cover most incidents. The 60-second checklist triages what is obviously wrong right now; the USE method gives systematic coverage of what the checklist missed. Run the checklist first; it is ordered so that each command narrows the search. Capture the output as you go, the same evidence rule as [[incident-response]]: most mitigations destroy the state you are looking at.
 
 ## Linux 60-second analysis
 
@@ -26,7 +26,7 @@ If nothing is red after ten commands, the problem is probably not this host: loo
 
 ## USE method
 
-For every resource, check **U**tilization, **S**aturation, **E**rrors. Saturation is the column that finds problems utilization hides: a resource at 60% utilization with a growing queue is in worse shape than one flat at 90%.
+For every resource, check **U**tilization, **S**aturation, **E**rrors. Saturation is the column that finds problems utilization hides. A resource at 60% utilization with a growing queue is in worse shape than one flat at 90%.
 
 | Resource | Utilization | Saturation | Errors |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ For every resource, check **U**tilization, **S**aturation, **E**rrors. Saturatio
 | **Disk** | `iostat` `%util` (see caveat below) | `await` vs baseline, `aqu-sz`; `/proc/pressure/io` | IO errors in `dmesg`, `smartctl` |
 | **Network** | `sar -n DEV` vs NIC/instance limit | `retrans/s`; drops in `ip -s link` | `ethtool -S` error counters |
 
-PSI (`/proc/pressure/{cpu,memory,io}`, kernel 4.20+) is the modern saturation column in one place: "some" is the share of time at least one task stalled on that resource, "full" the share where all did. It answers directly what load average only gestures at.
+PSI (`/proc/pressure/{cpu,memory,io}`, kernel 4.20+) is the modern saturation column in one place. "Some" is the share of time at least one task stalled on that resource; "full" is the share where all did. It answers directly what load average only gestures at.
 
 ## Numbers that lie
 
@@ -43,7 +43,7 @@ The standard tools predate the hardware they now measure, and several headline n
 
 - **Load average** has counted uninterruptible (D-state) tasks since 1993, so it conflates CPU demand with disk wait and some kernel locks. Load 30 on a 32-core box might be an IO storm with idle CPUs. Disambiguate with `vmstat`'s `r` (CPU) vs `b` (blocked), or PSI.
 - **`%iowait`** is idle CPU time while IO happens to be outstanding. Add CPU load and iowait vanishes while the IO problem remains. Low iowait proves nothing; measure the disks directly.
-- **`%util` in iostat** means "the device had at least one request in flight". A serial spinning disk at 100% is saturated; an NVMe device, EBS volume, or RAID array serves requests in parallel and can take far more at "100%". Trust `await` and `aqu-sz` instead.
+- **`%util` in iostat** means "the device had at least one request in flight". A serial spinning disk at 100% is saturated. An NVMe device, EBS volume, or RAID array serves requests in parallel, and can take far more at "100%". Trust `await` and `aqu-sz` instead.
 - **`free`** near zero is a healthy kernel using spare memory as page cache. The number that matters is `available`, which already accounts for what is reclaimable.
 - **`%st` (steal)** on EC2: on Nitro fixed-size instances, sustained steal is essentially absent by design. On T-family burstable instances, exhausted CPU credits surface as steal, and the fix is credits or an instance family change, not application tuning.
 - **Averages** hide the tail that pages you. A p99 of 2 s averages away under a p50 of 5 ms; use histograms (`biolatency`, application-side percentile metrics) when latency is the complaint.

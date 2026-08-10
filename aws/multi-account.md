@@ -5,7 +5,7 @@ lastUpdated: 2026-07-09
 ---
 # Multi-account design
 
-The account is AWS's only real isolation boundary, and it is a ==unit of failure isolation== the same way an AZ is: AZs and regions bound infrastructure failure ([[failure-domains]]), the account bounds everything else. IAM, service quotas, billing, and blast radius all stop at the account edge. Everything inside one account shares fate; a compromised role, a runaway Lambda, or an exhausted quota is an account-wide event, in every region at once. Multi-account design is deciding where those walls go before you need them.
+The account is AWS's only real isolation boundary. It is a ==unit of failure isolation== the same way an AZ is. AZs and regions bound infrastructure failure ([[failure-domains]]); the account bounds everything else. IAM, service quotas, billing, and blast radius all stop at the account edge. Everything inside one account shares fate; a compromised role, a runaway Lambda, or an exhausted quota is an account-wide event, in every region at once. Multi-account design is deciding where those walls go before you need them.
 
 ## Why accounts, not VPCs or IAM
 
@@ -48,9 +48,17 @@ The shape, account by account:
 - **Sandbox OU**: developer experiment accounts with a budget cap and an aggressive SCP. Cheap accounts you can delete beat pet accounts you must clean.
 - **Suspended OU**: an SCP denying everything; the holding pen for accounts being decommissioned or contained during an incident. Moving an account here is your fastest org-level kill switch.
 
-SCPs are guardrails, not grants: they never give access, they cap the maximum any identity in the subtree can have. The load-bearing ones: deny leaving the organization, deny root user actions, deny CloudTrail/Config/GuardDuty tampering, deny regions you do not operate in, deny disabling EBS default encryption. Everything else is refinement.
+SCPs are guardrails, not grants: they never give access, they cap the maximum any identity in the subtree can have. The load-bearing ones:
 
-A request must clear every SCP on the path from root to its account *and* be granted by IAM; the OU tree is why one policy can cap a hundred accounts:
+- Deny leaving the organization.
+- Deny root user actions.
+- Deny CloudTrail, Config, and GuardDuty tampering.
+- Deny regions you do not operate in.
+- Deny disabling EBS default encryption.
+
+Everything else is refinement.
+
+A request must clear every SCP on the path from root to its account, *and* be granted by IAM. The OU tree is why one policy can cap a hundred accounts:
 
 ```mermaid
 flowchart LR
@@ -63,7 +71,7 @@ flowchart LR
 
 ## Control Tower
 
-Control Tower is opinionated assembly of the parts you would otherwise wire yourself: Organizations, the security accounts, org-wide CloudTrail and Config, IAM Identity Center, and a paved road for new accounts. It is configured once, in the management account, in your home region; from there it acts on the whole tree:
+Control Tower is opinionated assembly of the parts you would otherwise wire yourself. That's Organizations, the security accounts, org-wide CloudTrail and Config, IAM Identity Center, and a paved road for new accounts. It is configured once, in the management account, in your home region; from there it acts on the whole tree:
 
 ```mermaid
 flowchart LR
@@ -97,7 +105,7 @@ The alternative is rolling your own with Organizations + Terraform. Legitimate a
 One place humans authenticate; zero IAM users anywhere.
 
 - Federate to your existing IdP (Entra ID, Okta) via SAML/SCIM. Identity Center is then the AWS-side projection of groups you already govern: joiners, movers, and leavers propagate from HR, not from a ticket queue.
-- **Permission sets** are the unit of access: a named bundle (ViewOnly, PowerUser, NetworkAdmin) assigned as *group × account*. Under the hood each becomes an IAM role stamped into every assigned account; short-lived credentials via `aws sso login`, nothing to rotate, nothing to leak from a laptop.
+- **Permission sets** are the unit of access: a named bundle (ViewOnly, PowerUser, NetworkAdmin) assigned as *group × account*. Under the hood each becomes an IAM role stamped into every assigned account. Credentials are short-lived via `aws sso login`: nothing to rotate, nothing to leak from a laptop.
 - Design permission sets around **job function, not team**: a dozen well-named sets beat a hundred bespoke ones. The break-glass set (admin, all accounts, alarmed on use) is designed up front, because it will be created during an incident otherwise, badly.
 - Workloads never use Identity Center: machines get IAM roles (instance profiles, IRSA / Pod Identity, execution roles) and cross-account trust policies. Humans federate; machines assume.
 
@@ -111,7 +119,7 @@ One place humans authenticate; zero IAM users anywhere.
 
 The pattern in all three: ==separate the thing from the ability to tamper with the thing==. Logs an attacker cannot delete, detection an attacker cannot disable, network policy a workload team cannot bypass, because they live behind a different account's IAM.
 
-The network account earns its keep at the second VPC. Hub-and-spoke through TGW with shared subnets via RAM means IP allocation (IPAM, no overlapping CIDRs), egress inspection, and hybrid connectivity are solved once, and a workload account cannot open a path the network team never sees.
+The network account earns its keep at the second VPC. Hub-and-spoke through TGW, with shared subnets via RAM, solves three things once: IP allocation (IPAM, no overlapping CIDRs), egress inspection, and hybrid connectivity. A workload account also cannot open a path the network team never sees.
 
 ## Blast radius arithmetic
 
@@ -126,7 +134,7 @@ What the account bounds, failure by failure. None of these respect AZs or region
 
 - **Accounts are cattle**: creation automated (Account Factory / AFT), baseline applied by pipeline, decommissioning rehearsed. If a new account takes a week of tickets, teams will pile into old ones and the boundaries rot.
 - **One workload, one environment, one account** as the default grain. Merge only with a reason (tightly coupled services sharing a lifecycle), split only along ownership lines.
-- **Break the glass on purpose**: rehearse root recovery on the management account, the incident role into a workload account, and moving an account into the Suspended OU. Cold paths fail when hot.
+- **Break the glass on purpose**. Rehearse root recovery on the management account, the incident role into a workload account, and an account move into the Suspended OU. Cold paths fail when hot.
 - **CloudTrail is org-managed or it is optional**: an account-local trail is disabled by whoever compromises the account. The org trail into the log archive, protected by SCP, is not.
 
 > [!tip] The senior tell

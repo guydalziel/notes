@@ -5,7 +5,7 @@ published: true
 ---
 # Troubleshooting
 
-DynamoDB has no slow queries and no locks to hunt: nearly every problem is throttling, a hot key, or a consistency-model surprise wearing an application-bug costume. The metrics distinguish them; the SDK's silent retries hide them.
+DynamoDB has no slow queries and no locks to hunt. Nearly every problem is throttling, a hot key, or a consistency-model surprise wearing an application-bug costume. The metrics distinguish them; the SDK's silent retries hide them.
 
 ## Method
 

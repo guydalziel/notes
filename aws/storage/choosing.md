@@ -23,7 +23,7 @@ The default for anything that tolerates object semantics: durability (11 nines) 
 
 ## EBS
 
-Block storage for one instance at a time, AZ-locked. gp3 decouples IOPS from size (3,000 baseline; pay for more), io2 for sub-millisecond with an SLA. The senior details: volumes survive instance termination only if you tell them to, snapshots are the cross-AZ/region escape hatch, and multi-attach exists but requires a cluster filesystem, which you do not want.
+Block storage for one instance at a time, AZ-locked. gp3 decouples IOPS from size (3,000 baseline; pay for more), io2 for sub-millisecond with an SLA. Three senior details: volumes survive instance termination only if you tell them to, and snapshots are the cross-AZ/region escape hatch. Multi-attach exists, but requires a cluster filesystem you do not want.
 
 ## EFS and FSx
 
@@ -31,7 +31,7 @@ Shared POSIX at ~10x the S3 price. EFS for many-readers convenience (config, sha
 
 ## Instance store
 
-NVMe at ~100 µs, bundled with the instance, gone at stop or failure. Correct for scratch, spill, and caches whose loss costs a rebuild; a durability decision has been made for you, so never let state you cannot regenerate touch it.
+NVMe at ~100 µs, bundled with the instance, gone at stop or failure. Correct for scratch, spill, and caches whose loss costs only a rebuild. The durability decision is made for you, so never let state you cannot regenerate touch it.
 
 > [!tip] The tiebreak
 > Price per GB is S3 ($0.02) → EBS ($0.08) → EFS ($0.30). Each 4x buys a semantic: block latency, then shared POSIX. Pay for the semantic the workload actually uses, not the one that feels familiar.

@@ -58,16 +58,16 @@ Managed relational database service. Supports MySQL, PostgreSQL, MariaDB, Oracle
 
 ## When relational is the wrong tool
 
-The database is wrong when the workload's shape contradicts the relational contract: normalised data, ad-hoc queries, transactions across entities, one writer.
+The database is wrong when the workload's shape contradicts the relational contract: normalized data, ad-hoc queries, transactions across entities, one writer.
 
 - **Append-heavy event streams.** Unbounded inserts, queried by time window, never updated. The single writer becomes the ceiling and the indexes become the cost. Stream + object store, with the relational engine holding only derived state.
 - **Key-value at scale.** If every access is "fetch by ID" and the dataset outgrows one node, you are paying for joins you never run. DynamoDB's contract fits; see [[capacity]] for its own cliff edges.
 - **Multi-region active-active writes.** Classic RDS cannot; even Aurora Global Database has one write region. Genuine write-anywhere needs a database built for it, and the conflict semantics that come with it.
-- **Sparse, per-record schemas.** When most columns are null and every tenant's shape differs, the schema is fighting you; document stores make the shape the record's own business.
-- **Specialist access patterns.** Graph traversals, full-text relevance ranking, sub-millisecond cache reads, high-cardinality time series: each has a purpose-built engine that beats a B-tree at its own game.
+- **Sparse, per-record schemas.** When most columns are null and every tenant's shape differs, the schema is fighting you. Document stores make the shape the record's own business.
+- **Specialist access patterns.** Graph traversals, relevance ranking, sub-millisecond cache reads, and high-cardinality time series each have a purpose-built engine. Each beats a B-tree at its own game.
 - **Blobs.** Large binary columns turn backups, replication, and memory into casualties. Store the pointer, put the bytes in S3.
 
-The inverse also holds: transactions spanning entities, referential integrity, reporting queries you did not predict at design time, and datasets that fit a node are exactly the relational sweet spot. Choosing DynamoDB for a workload that needs ad-hoc joins is the same mistake in the other direction.
+The inverse also holds. Transactions spanning entities, referential integrity, unpredicted reporting queries, and datasets that fit a node are exactly the relational sweet spot. Choosing DynamoDB for a workload that needs ad-hoc joins is the same mistake in the other direction.
 
 ## References
 

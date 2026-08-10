@@ -18,7 +18,7 @@ Designing for failure starts with knowing what fails together. Three questions p
 
 The first three rows bound infrastructure failure; the account row bounds everything humans and credentials do. Multi-AZ buys you nothing against a deleted table or a compromised role.
 
-The AZ row is the one that bites: an ASG spreads instances across AZs, but a NAT gateway is per-AZ (an AZ event severs egress for survivors routed through it), and an EBS-backed stateful service in one AZ is a single point of failure wearing a redundancy costume.
+The AZ row is the one that bites. An ASG spreads instances across AZs, but a NAT gateway is per-AZ, so an AZ event severs egress for survivors routed through it. An EBS-backed stateful service in one AZ is a single point of failure wearing a redundancy costume.
 
 ## Control plane vs data plane
 
@@ -33,7 +33,7 @@ Design consequence: a system that must survive a control-plane event cannot depe
 
 The dependencies that turn one failure into a different service's outage:
 
-- **KMS is in the data path** of everything encrypted with it: an encrypted EBS volume cannot mount, an encrypted S3 object cannot be read, and RDS with encrypted storage cannot start without a KMS decrypt. KMS scoping decisions are availability decisions.
+- **KMS is in the data path** of everything encrypted with it. An encrypted EBS volume cannot mount, an encrypted S3 object cannot be read, and RDS with encrypted storage cannot start without a KMS decrypt. KMS scoping decisions are availability decisions.
 - **STS and identity**: workloads that assume roles depend on STS to *renew*; long incidents outlast tokens. Use regional STS endpoints, not the global one.
 - **Image registries at scale-out**: node replacement pulls from ECR; an ECR or NAT problem converts "one node died" into "the fleet cannot heal". Cache images or pre-bake AMIs for the critical path.
 - **DNS TTLs**: every failover story routes through DNS eventually, and every client that caches (JVMs, connection pools, sidecars) extends your RTO past the infrastructure's.
@@ -41,7 +41,7 @@ The dependencies that turn one failure into a different service's outage:
 
 ## Design moves
 
-- **Static stability** for tier-1 paths: pre-scaled, pre-authorised, multi-AZ by default, no API calls required to survive.
+- **Static stability** for tier-1 paths: pre-scaled, pre-authorized, multi-AZ by default, no API calls required to survive.
 - **Cell-based isolation** where scale allows: many small independent stacks with customers pinned to cells, so blast radius is a fraction, not a percentage.
 - **Dependency audits by walking the request path**: every arrow crosses a domain boundary or it does not; the ones that do are the design.
 - **Game days against the couplings above**, not against "an instance dies": kill KMS access in staging and watch what actually falls over.

@@ -6,7 +6,7 @@ order: 1
 ---
 # Choosing a database
 
-Match the store to the workload's access pattern; the detailed arguments live in the RDS design page ("when relational is the wrong tool") and the DynamoDB pages. Branch names link to sections.
+Match the store to the workload's access pattern. The detailed arguments live in the RDS design page, under "when relational is the wrong tool", and in the DynamoDB pages. Branch names link to sections.
 
 ```mermaid
 flowchart TD
@@ -21,7 +21,7 @@ flowchart TD
 
 ## Relational
 
-RDS or Aurora when queries are not fully known at design time, integrity constraints matter, and transactions span entities. Aurora when replica count, failover speed, or storage elasticity outgrow classic RDS. The ceiling is the single writer; plan the exit before you need it, because sharding a live relational database is a rewrite wearing a migration's clothes.
+RDS or Aurora when queries are not fully known at design time, integrity constraints matter, and transactions span entities. Aurora when replica count, failover speed, or storage elasticity outgrow classic RDS. The ceiling is the single writer, so plan the exit before you need it. Sharding a live relational database is a rewrite wearing a migration's clothes.
 
 ## Key-value
 
@@ -37,7 +37,7 @@ OpenSearch for relevance ranking, fuzzy matching, aggregations over text. It is 
 
 ## Streams and lake
 
-Kinesis or MSK into S3 (Parquet) for event-shaped data: unbounded appends, time-window reads, analytical replay. The full cost argument against putting this in a database is in the DynamoDB system-design note; the same argument applies to relational engines with different arithmetic.
+Kinesis or MSK into S3 (Parquet) for event-shaped data: unbounded appends, time-window reads, analytical replay. The DynamoDB system-design note carries the full cost argument against putting this in a database. The same argument applies to relational engines, with different arithmetic.
 
 ## Graph
 

@@ -6,7 +6,7 @@ published: true
 ---
 # Troubleshooting
 
-Pod status is the cluster's own diagnostic readout: every phase, condition, and waiting reason is written by a specific component, so the *pattern* of failing pods tells you which component to suspect before you run a second command.
+Pod status is the cluster's own diagnostic readout. Every phase, condition, and waiting reason is written by a specific component. The *pattern* of failing pods therefore tells you which component to suspect, before you run a second command.
 
 ## Method
 
@@ -72,7 +72,7 @@ kubectl describe node <node> | sed -n '/Conditions:/,/Addresses:/p'
 journalctl -u kubelet --since -15m
 ```
 
-The kubelet-vs-runtime split: if the kubelet log shows PLEG or runtime errors, the container runtime is wedged underneath a healthy kubelet; restarting the runtime beats rebooting the node.
+The kubelet-vs-runtime split: a kubelet log showing PLEG or runtime errors means the container runtime is wedged underneath a healthy kubelet. Restarting the runtime beats rebooting the node.
 
 ## Control plane
 
@@ -80,7 +80,7 @@ The kubelet-vs-runtime split: if the kubelet log shows PLEG or runtime errors, t
 
 Kubelets on every node cannot all fail at once; the component they all report to can. API server first, then what the API server depends on:
 
-- **API server down or overloaded**: `kubectl` latency and 5xx responses; check its pods or systemd unit, and its certificates (mass NotReady right after a cert expiry date is not a coincidence).
+- **API server down or overloaded**: `kubectl` latency and 5xx responses. Check its pods or systemd unit, and its certificates. Mass NotReady right after a cert expiry date is not a coincidence.
 - **etcd quorum lost**: the API server runs but behaves read-only; writes hang, `kubectl get` works while `kubectl apply` times out. Check etcd member health before touching anything: a quorum-down etcd punishes improvisation.
 - **Leader-election flapping** in scheduler and controller-manager logs is a symptom of API server or etcd latency, not of those components.
 
@@ -88,7 +88,13 @@ Kubelets on every node cannot all fail at once; the component they all report to
 
 **Signature: the cluster accepts your intent and then nothing happens.**
 
-A Deployment that creates no ReplicaSet, a ReplicaSet that creates no pods, a Service whose EndpointSlices never update, Jobs that never spawn pods, terminated nodes whose pods are never rescheduled: each is a controller inside kube-controller-manager failing to reconcile.
+Each of these is a controller inside kube-controller-manager failing to reconcile:
+
+- A Deployment that creates no ReplicaSet.
+- A ReplicaSet that creates no pods.
+- A Service whose EndpointSlices never update.
+- Jobs that never spawn pods.
+- Terminated nodes whose pods are never rescheduled.
 
 ```bash
 kubectl -n kube-system logs -l component=kube-controller-manager --tail=30
@@ -107,7 +113,7 @@ Three components own three failure shapes:
 - **kube-proxy**: Service ClusterIP unreachable while pod IPs answer directly. Compare `curl <pod-ip>` against `curl <cluster-ip>` from inside the cluster; if only the second fails, the proxy rules on that node are stale.
 - **CoreDNS**: name resolution fails while IP connectivity works. `nslookup kubernetes.default` from a debug pod; check CoreDNS pods and their upstream config before blaming the app.
 
-Endpoints deserve one check before all three: an empty EndpointSlice means no backend matched the selector or none passed readiness, which is a workload problem wearing a networking costume.
+Endpoints deserve one check before all three. An empty EndpointSlice means no backend matched the selector, or none passed readiness. That's a workload problem wearing a networking costume.
 
 ## Workload level
 

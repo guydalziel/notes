@@ -20,7 +20,7 @@ The expensive mistake is connecting to the database to investigate a problem tha
 | Engine logs | one call | Slow query log, error log, deadlock reports |
 | Connecting to the engine, reboots, failovers | interactive or disruptive | Last. A reboot resets the evidence and the caches |
 
-**The balance metrics are the senior habit.** Instance-class credits, gp2 volume burst, and EBS throughput balance all sit at zero right before "the database got slow for no reason". Nothing in the error log mentions them.
+**The balance metrics are the senior habit.** Instance-class credits, gp2 volume burst, and EBS throughput balance all sit at zero right before the unexplained slowdown. Nothing in the error log mentions them.
 
 ## Where does the symptom point?
 
@@ -71,7 +71,7 @@ All three recover on their own, which is why the incident "resolved itself" and 
 
 ## Replication
 
-`ReplicaLag` interpretation: sustained lag is a write-throughput mismatch (replica needs the same or better instance/storage class as the primary); sawtooth lag is long transactions or DDL on the primary. Aurora replicas lag in milliseconds via shared storage; classic RDS read replicas replay logs and inherit every slow query the primary runs.
+`ReplicaLag` interpretation: sustained lag is a write-throughput mismatch, meaning the replica needs the same or better instance and storage class as the primary. Sawtooth lag is long transactions or DDL on the primary. Aurora replicas lag in milliseconds via shared storage; classic RDS read replicas replay logs and inherit every slow query the primary runs.
 
 ## Failover and DNS
 

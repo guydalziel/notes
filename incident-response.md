@@ -10,9 +10,9 @@ The per-service troubleshooting guides cover *diagnosis*: which component, from 
 
 ## The first 15 minutes
 
-1. **Declare early.** The cost of declaring an incident that fizzles is a message; the cost of a late declaration is chaos plus lost evidence. Severity can be downgraded; time cannot be recovered.
+1. **Declare early.** Declaring an incident that fizzles costs a message. Declaring late costs chaos plus lost evidence. Severity can be downgraded; time cannot be recovered.
 2. **Assign two roles minimum**: one person drives the technical work, one owns communication and the clock. The same person doing both does neither.
-3. **Capture evidence before mitigating, when safe.** The same rule as the troubleshooting pages, at incident scale: screenshots, log snapshots, `describe` outputs, a copy of the failing state. Most mitigations (restarts, failovers, rollbacks) destroy it.
+3. **Capture evidence before mitigating, when safe.** This is the troubleshooting pages' rule at incident scale. Take screenshots, log snapshots, `describe` outputs, and a copy of the failing state. Most mitigations destroy it: restarts, failovers, rollbacks.
 4. **Write the timeline as it happens.** One line per observation and action, timestamped, in the incident channel. Memory is a casualty of adrenaline; the post-incident review is only as good as this log.
 
 ## Mitigation, ordered by reversibility

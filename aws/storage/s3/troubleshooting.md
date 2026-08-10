@@ -18,7 +18,7 @@ S3 error codes are precise; the diagnosis is usually reading the code correctly 
 | CloudTrail data events / server access logs | if enabled | Who actually got denied, on what, with which key. Enable before the incident, not after |
 | Request ID pair from the error | free | What AWS support needs; capture it at error time |
 
-One habit: **walk the permission stack in order, and remember most layers can only deny.** IAM policy, bucket policy, Block Public Access, VPC endpoint policy, SCP, object ownership. An allow in one layer does not survive a deny in any other; investigations that fixate on the bucket policy miss the other five.
+One habit: **walk the permission stack in order, and remember most layers can only deny.** The six layers are IAM policy, bucket policy, Block Public Access, VPC endpoint policy, SCP, and object ownership. An allow in one does not survive a deny in another. Investigations that fixate on the bucket policy miss the other five.
 
 ## Where does the symptom point?
 
@@ -35,7 +35,7 @@ flowchart TD
 
 ## Access denied
 
-The famous behaviour first: **S3 returns 403 for a missing object when the caller lacks `s3:ListBucket`**, because revealing that the key does not exist would leak listing information. Chasing a permissions problem that is actually a typo in the key is the classic hour lost. `head-object` with admin credentials splits it in one call.
+The famous behaviour first: **S3 returns 403 for a missing object when the caller lacks `s3:ListBucket`**. Revealing that the key does not exist would leak listing information. Chasing a permissions problem that is actually a typo in the key is the classic hour lost. `head-object` with admin credentials splits it in one call.
 
 Then the stack, in deny-precedence order:
 
@@ -43,8 +43,8 @@ Then the stack, in deny-precedence order:
 2. **IAM policy** of the caller: `simulate-principal-policy` answers without side effects.
 3. **Bucket policy**: explicit denies with conditions (`aws:SourceVpce`, TLS version, IP) bite callers who match the condition without realising.
 4. **Block Public Access**: silently overrides any policy that would grant public or cross-account-via-ACL access.
-5. **VPC endpoint policy**: requests through a VPCe are also evaluated against the endpoint's policy; the same call works from a laptop and fails from the VPC.
-6. **Object ownership** (legacy cross-account): objects written by another account with ACLs disabled behave; with ACLs enabled the bucket owner may not read their own bucket's contents.
+5. **VPC endpoint policy**: requests through a VPCe are also evaluated against the endpoint's policy. The same call works from a laptop and fails from the VPC.
+6. **Object ownership** (legacy cross-account): objects another account wrote with ACLs disabled behave. With ACLs enabled, the bucket owner may not read their own bucket's contents.
 
 ## Missing objects
 
@@ -67,12 +67,12 @@ S3 has been strongly consistent since 2020: a successful write is immediately re
 A presigned URL is the *signer's* credentials frozen at signing time. Every failure mode follows:
 
 - **Expires early**: the URL cannot outlive the signing credentials. STS/role credentials cap the real lifetime regardless of the requested expiry; only long-lived IAM user keys honour the 7-day maximum.
-- **Works for you, 403 for them**: the signer lacked permission for that key, or a deny-layer (VPCe condition, IP condition) matches the *requester's* network, evaluated at use time.
+- **Works for you, 403 for them**: the signer lacked permission for that key. Alternatively a deny-layer, such as a VPCe or IP condition, matches the *requester's* network at use time.
 - **`SignatureDoesNotMatch`**: the URL was modified (proxies re-encoding query strings) or the client's clock skews beyond tolerance.
 
 ## Encryption
 
-KMS failures arrive dressed as S3 403s. If the object is SSE-KMS encrypted, `GetObject` needs `kms:Decrypt` on the key alongside `s3:GetObject` on the object, and the key policy must allow the caller too. `head-object` shows which key encrypted the object; the deny is in CloudTrail under KMS, not S3. Cross-account access fails on the key policy more often than the bucket policy.
+KMS failures arrive dressed as S3 403s. For an SSE-KMS encrypted object, `GetObject` needs `kms:Decrypt` on the key alongside `s3:GetObject` on the object. The key policy must allow the caller too. `head-object` shows which key encrypted the object; the deny is in CloudTrail under KMS, not S3. Cross-account access fails on the key policy more often than the bucket policy.
 
 ## Lifecycle and replication
 

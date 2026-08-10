@@ -49,7 +49,7 @@ Decide mode based on **traffic shape**, not absolute volume:
 
 ## Failure modes
 
- If your request rate multiplied by per-request cost exceeds the provisioned RCU or WCU per second (and you have exhausted burst credit and any adaptive capacity), DynamoDB rejects the excess requests with ProvisionedThroughputExceededException. The AWS SDKs retry these with exponential backoff by default, so the observable symptom is elevated latency first, then surfaced throttling errors if retries are also exhausted. This is why capacity planning uses average item size and peak request rate, not just average request rate.
+Your request rate multiplied by per-request cost can exceed the provisioned RCU or WCU per second. Once burst credit and adaptive capacity are also exhausted, DynamoDB rejects the excess with `ProvisionedThroughputExceededException`. The AWS SDKs retry these with exponential backoff by default. The observable symptom is therefore elevated latency first, then surfaced throttling errors once retries are exhausted too. This is why capacity planning uses average item size and peak request rate, not just average request rate.
 
 ## Notes
 
