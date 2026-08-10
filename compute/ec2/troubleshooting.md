@@ -6,7 +6,6 @@ published: true
 ---
 # Troubleshooting
 
-
 ## Method
 
 Rank probes by information per unit of cost, and spend the cheap ones first. One read-only API call usually eliminates half the search space before you touch anything.

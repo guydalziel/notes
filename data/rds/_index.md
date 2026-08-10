@@ -69,7 +69,15 @@ The database is wrong when the workload's shape contradicts the relational contr
 
 The inverse also holds. Transactions spanning entities, referential integrity, unpredicted reporting queries, and datasets that fit a node are exactly the relational sweet spot. Choosing DynamoDB for a workload that needs ad-hoc joins is the same mistake in the other direction.
 
+## Related pages
+
+- [`core`](core.md) covers Multi-AZ standby behaviour and what a deletion keeps.
+- [`troubleshooting`](troubleshooting.md) covers connections, storage, replication, and failover by symptom.
+- [`../choosing-a-database`](../choosing-a-database.md) covers when a relational engine is the wrong answer.
+
 ## References
 
-- [Aurora User Guide](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide)
-- [ElastiCache Developer Guide](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/)
+- [Aurora User Guide](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide) is the authoritative
+  source for Aurora's storage and replica behaviour.
+- [ElastiCache Developer Guide](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/) covers the cache
+  tier referenced from the database decision page.

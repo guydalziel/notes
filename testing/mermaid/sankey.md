@@ -1,5 +1,7 @@
 ---
 published: true
+tags: [testing, mermaid, sankey]
+lastUpdated: 2026-08-10
 ---
 ```mermaid
 ---

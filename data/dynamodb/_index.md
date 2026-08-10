@@ -5,10 +5,14 @@ published: true
 ---
 # DynamoDB
 
-Serverless NoSQL key-value and document store.
+Serverless NoSQL key-value and document store. The contract is strict: access patterns are declared up
+front through keys and indexes. There is no query planner to compensate for getting them wrong.
 
-- Single-digit-millisecond reads at any scale
-- Billed per request or per provisioned throughput
+- Single-digit-millisecond reads at any scale.
+- Billed per request, or per unit of provisioned throughput.
+
+See [`capacity`](capacity.md) for the arithmetic that decides cost, and
+[`troubleshooting`](troubleshooting.md) for diagnosis.
 
 ## Core concepts
 

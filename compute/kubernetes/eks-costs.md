@@ -37,7 +37,7 @@ Costs vary based on the chosen compute model:
 - **Inter-AZ**: Data transfer between Availability Zones (cross-zone) incurs a charge of $0.01 per GB.
 - Internet egress traffic is billed based on AWS standard data transfer pricing.
 
-## Add-ons and Features
+## Add-ons and features
 
 - **AWS Outposts for EKS**: (if running on-prem) incurs additional hardware costs.
 - **EKS Anywhere**: (self-managed Kubernetes on-prem) has a separate licensing fee.
